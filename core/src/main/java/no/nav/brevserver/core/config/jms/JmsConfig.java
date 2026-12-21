@@ -9,6 +9,8 @@ import jakarta.jms.Queue;
 import no.nav.brevserver.core.properties.BrevserverProperties;
 import no.nav.brevserver.core.properties.MqGatewayProperties;
 import no.nav.brevserver.core.properties.NaisProperties;
+import org.apache.camel.component.jms.JmsComponent;
+import org.apache.camel.component.jms.JmsHeaderFilterStrategy;
 import org.messaginghub.pooled.jms.JmsPoolConnectionFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -19,6 +21,7 @@ import org.springframework.jms.connection.UserCredentialsConnectionFactoryAdapte
 import javax.net.ssl.SSLSocketFactory;
 
 import static com.ibm.msg.client.jakarta.jms.JmsConstants.JMS_IBM_CHARACTER_SET;
+import static com.ibm.msg.client.jakarta.jms.JmsConstants.JMS_IBM_MSGTOKEN;
 import static com.ibm.msg.client.jakarta.wmq.common.CommonConstants.WMQ_CM_CLIENT;
 
 @Profile({"nais", "local"})
@@ -27,6 +30,15 @@ public class JmsConfig {
 
 	private static final int UTF_8_WITH_PUA = 1208;
 	private static final String ANY_TLS13_OR_HIGHER = "*TLS13ORHIGHER";
+
+	@Bean
+	JmsComponent jms(ConnectionFactory wmqConnectionFactory) {
+		JmsComponent component = JmsComponent.jmsComponent(wmqConnectionFactory);
+		JmsHeaderFilterStrategy filter = new JmsHeaderFilterStrategy();
+		filter.getOutFilter().add(JMS_IBM_MSGTOKEN);
+		component.setHeaderFilterStrategy(filter);
+		return component;
+	}
 
 	@Bean
 	public ConnectionFactory wmqConnectionFactory(MqGatewayProperties mqGatewayAlias,
