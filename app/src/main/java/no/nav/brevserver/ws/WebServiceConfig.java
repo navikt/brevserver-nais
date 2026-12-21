@@ -6,8 +6,10 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.oxm.jaxb.Jaxb2Marshaller;
+import org.springframework.util.unit.DataSize;
 import org.springframework.ws.server.endpoint.adapter.DefaultMethodEndpointAdapter;
 import org.springframework.ws.server.endpoint.adapter.method.MarshallingPayloadMethodProcessor;
+import org.springframework.ws.soap.saaj.SaajSoapMessageFactory;
 import org.springframework.ws.transport.http.MessageDispatcherServlet;
 import org.springframework.ws.wsdl.wsdl11.SimpleWsdl11Definition;
 import org.springframework.ws.wsdl.wsdl11.Wsdl11Definition;
@@ -23,6 +25,14 @@ public class WebServiceConfig {
 		servlet.setApplicationContext(applicationContext);
 		servlet.setTransformWsdlLocations(true);
 		return new ServletRegistrationBean<>(servlet, "/Dokumentbehandling/*", "/Loggmottak/*");
+	}
+
+	@Bean
+	SaajSoapMessageFactory messageFactory() {
+		SaajSoapMessageFactory factory = new SaajSoapMessageFactory();
+		//Override av default på 10MB innfoert i Springboot 4.2.0
+		factory.setMaxMessageSize(DataSize.ofMegabytes(256));
+		return factory;
 	}
 
 	@Bean(name = "loggMottak")
